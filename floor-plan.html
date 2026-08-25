@@ -1,0 +1,106 @@
+<style>
+  :root{
+    --paper:#F1F3F2; --ink:#18211F; --ink-soft:#5a6864; --line:#c7cfcc;
+    --water:#0E6E77; --fixed:#18211F; --movable:#8a7130; --fill:#FBFCFB; --wet:#e6f2f2;
+    --sans:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    --mono:ui-monospace,"Cascadia Code",Consolas,monospace;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{--paper:#0E1A19; --ink:#E6EBE9; --ink-soft:#93A29D; --line:#2a3a37;
+      --water:#38B9BF; --fixed:#E6EBE9; --movable:#C9A650; --fill:#16241f; --wet:#123230;}
+  }
+  :root[data-theme="dark"]{--paper:#0E1A19; --ink:#E6EBE9; --ink-soft:#93A29D; --line:#2a3a37;
+    --water:#38B9BF; --fixed:#E6EBE9; --movable:#C9A650; --fill:#16241f; --wet:#123230;}
+  :root[data-theme="light"]{--paper:#F1F3F2; --ink:#18211F; --ink-soft:#5a6864; --line:#c7cfcc;
+    --water:#0E6E77; --fixed:#18211F; --movable:#8a7130; --fill:#FBFCFB; --wet:#e6f2f2;}
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);
+    -webkit-font-smoothing:antialiased;}
+  .wrap{max-width:620px;margin:0 auto;padding:clamp(20px,4vw,40px) clamp(16px,4vw,32px) 60px;}
+  h1{font-size:clamp(1.4rem,4vw,1.9rem);font-weight:800;letter-spacing:-.01em;margin:0 0 2px;}
+  .sub{font-family:var(--mono);font-size:.74rem;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--ink-soft);margin-bottom:22px;}
+  .planwrap{background:var(--fill);border:1px solid var(--line);border-radius:4px;padding:8px;overflow-x:auto;}
+  svg{display:block;width:100%;height:auto;min-width:360px;}
+  .s-wall{fill:none;stroke:var(--ink);stroke-width:3;stroke-linecap:square;}
+  .s-fix{fill:var(--fill);stroke:var(--fixed);stroke-width:2;}
+  .s-wet{fill:var(--wet);stroke:var(--fixed);stroke-width:2;}
+  .s-move{fill:none;stroke:var(--movable);stroke-width:2;stroke-dasharray:6 4;}
+  .s-win{fill:var(--water);stroke:none;}
+  .s-dim{stroke:var(--movable);stroke-width:1.2;fill:none;}
+  .s-door{fill:none;stroke:var(--ink-soft);stroke-width:1.6;}
+  .t-lab{font-family:var(--mono);font-size:12px;font-weight:700;fill:var(--ink);}
+  .t-move{font-family:var(--mono);font-size:12px;font-weight:700;fill:var(--movable);}
+  .t-dim{font-family:var(--mono);font-size:11px;font-weight:700;fill:var(--movable);}
+  .t-small{font-family:var(--mono);font-size:10px;fill:var(--ink-soft);}
+  .legend{display:flex;gap:22px;flex-wrap:wrap;margin:18px 0 4px;font-size:.82rem;}
+  .legend span{display:flex;align-items:center;gap:8px;color:var(--ink-soft);}
+  .swatch{width:22px;height:12px;border-radius:2px;}
+  .sw-fix{border:2px solid var(--fixed);background:var(--wet);}
+  .sw-move{border:2px dashed var(--movable);}
+  .note{margin-top:18px;font-size:.92rem;line-height:1.55;color:var(--ink);border-left:3px solid var(--water);
+    padding:2px 0 2px 14px;}
+  .note b{color:var(--water);}
+</style>
+
+<div class="wrap">
+  <h1>Bathroom Floor Plan</h1>
+  <div class="sub">9'-0" × 12'-0" · to scale (3 px = 1 inch)</div>
+
+  <div class="planwrap">
+    <svg viewBox="0 0 430 545" role="img" aria-label="To-scale bathroom floor plan, 9 by 12 feet.">
+      <!-- top dim 9' -->
+      <line class="s-dim" x1="60" y1="48" x2="384" y2="48"/>
+      <path class="s-dim" d="M64,44 L58,48 L64,52 M380,44 L386,48 L380,52"/>
+      <text class="t-dim" x="222" y="40" text-anchor="middle">9'-0"  (window wall)</text>
+      <!-- left dim 12' -->
+      <line class="s-dim" x1="44" y1="70" x2="44" y2="502"/>
+      <path class="s-dim" d="M40,74 L44,68 L48,74 M40,498 L44,504 L48,498"/>
+      <text class="t-dim" x="34" y="286" text-anchor="middle" transform="rotate(-90 34 286)">12'-0"</text>
+
+      <!-- walls (south wall has a door gap x180-276) -->
+      <line class="s-wall" x1="60" y1="70" x2="384" y2="70"/>
+      <line class="s-wall" x1="384" y1="70" x2="384" y2="502"/>
+      <line class="s-wall" x1="60" y1="70" x2="60" y2="502"/>
+      <line class="s-wall" x1="60" y1="502" x2="162" y2="502"/>
+      <line class="s-wall" x1="258" y1="502" x2="384" y2="502"/>
+
+      <!-- window: centered in the original 7' section (right of the annex) -->
+      <rect class="s-win" x="172" y="66" width="172" height="8"/>
+      <text class="t-small" x="258" y="60" text-anchor="middle">WINDOW ~57" (centered in the 7' section)</text>
+
+      <!-- 2x4 annex (NW, against window wall) -->
+      <rect class="s-move" x="60" y="70" width="72" height="144"/>
+      <text class="t-move" x="96" y="140" text-anchor="middle">2×4</text>
+      <text class="t-move" x="96" y="154" text-anchor="middle">ANNEX</text>
+
+      <!-- tub: window wall, pushed right toward shower -->
+      <rect class="s-wet" x="192" y="88" width="180" height="96" rx="26"/>
+      <text class="t-lab" x="282" y="140" text-anchor="middle">TUB 60×32</text>
+
+      <!-- shower: right wall, upper (foot-to-foot with tub) -->
+      <rect class="s-wet" x="258" y="202" width="126" height="144"/>
+      <text class="t-lab" x="321" y="278" text-anchor="middle">SHOWER</text>
+
+      <!-- toilet: lower right -->
+      <rect class="s-fix" x="300" y="382" width="84" height="108"/>
+      <text class="t-lab" x="342" y="440" text-anchor="middle">WC</text>
+
+      <!-- vanity: west wall (movable) -->
+      <rect class="s-move" x="60" y="250" width="66" height="180"/>
+      <text class="t-move" x="93" y="345" text-anchor="middle">VANITY</text>
+
+      <!-- door: hinge on the right (toilet side), leaf swings into the room; hinge lines up with the shower's projection (x66) -->
+      <path class="s-door" d="M258,502 L258,430"/>
+      <path class="s-door" d="M258,430 A72,72 0 0,1 186,502"/>
+      <text class="t-small" x="206" y="524" text-anchor="middle">DOOR</text>
+    </svg>
+  </div>
+
+  <div class="legend">
+    <span><span class="swatch sw-fix"></span>Plumbing-fixed (solid)</span>
+    <span><span class="swatch sw-move"></span>Movable / still open (dashed)</span>
+  </div>
+
+  <div class="note"><b>Locked:</b> 2×4 annex against the window wall (NW corner); window centered in the original 7' section (right of the annex); tub on the window wall pushed right, foot-to-foot with the shower; shower right; toilet lower-right. <b>Still open (dashed):</b> the vanity's exact wall, and how the annex space gets used. Redline any of it and I'll move it.</div>
+</div>

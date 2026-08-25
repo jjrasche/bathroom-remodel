@@ -1,0 +1,391 @@
+<style>
+  :root{
+    --ground:#ECEFEE; --surface:#F7F8F7; --plate:#FBFCFB;
+    --ink:#16201E; --ink-soft:#54625E; --line:#CBD3D0;
+    --water:#0E6E77; --brass:#8F7130; --wait:#c9a866;
+    --pro-fill:#0E6E77; --diy-fill:#16201E; --wait-fill:#c9a866;
+    --mono:ui-monospace,"SFMono-Regular","Cascadia Code",Consolas,"Liberation Mono",monospace;
+    --sans:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    --serif:"Iowan Old Style","Palatino Linotype",Georgia,"Times New Roman",serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#0E1A19; --surface:#14211F; --plate:#16241F;
+      --ink:#E7ECEA; --ink-soft:#93A29D; --line:#2A3A37;
+      --water:#38B9BF; --brass:#C9A650; --wait:#C9A650;
+      --pro-fill:#38B9BF; --diy-fill:#E7ECEA; --wait-fill:#C9A650;
+    }
+  }
+  :root[data-theme="dark"]{
+    --ground:#0E1A19; --surface:#14211F; --plate:#16241F;
+    --ink:#E7ECEA; --ink-soft:#93A29D; --line:#2A3A37;
+    --water:#38B9BF; --brass:#C9A650; --wait:#C9A650;
+    --pro-fill:#38B9BF; --diy-fill:#E7ECEA; --wait-fill:#C9A650;
+  }
+  :root[data-theme="light"]{
+    --ground:#ECEFEE; --surface:#F7F8F7; --plate:#FBFCFB;
+    --ink:#16201E; --ink-soft:#54625E; --line:#CBD3D0;
+    --water:#0E6E77; --brass:#8F7130; --wait:#c9a866;
+    --pro-fill:#0E6E77; --diy-fill:#16201E; --wait-fill:#c9a866;
+  }
+
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);
+    font-family:var(--serif);font-size:17px;line-height:1.6;
+    -webkit-font-smoothing:antialiased;}
+  .wrap{max-width:940px;margin:0 auto;padding:clamp(20px,5vw,56px) clamp(16px,4vw,40px) 80px;}
+  ::-webkit-scrollbar{height:8px;}
+
+  /* title block */
+  .titleblock{border:1.5px solid var(--ink);background:var(--surface);}
+  .tb-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;
+    gap:16px;padding:22px 24px 20px;}
+  .tb-project{font-family:var(--sans);font-weight:800;letter-spacing:-.01em;
+    font-size:clamp(1.5rem,4vw,2.1rem);line-height:1.05;text-wrap:balance;margin:0;}
+  .tb-sub{font-family:var(--mono);font-size:.72rem;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--ink-soft);margin-top:8px;}
+  .tb-meta{font-family:var(--mono);font-size:.7rem;line-height:1.7;color:var(--ink-soft);
+    text-align:right;letter-spacing:.04em;white-space:nowrap;}
+  .tb-meta b{color:var(--ink);font-weight:700;}
+  .tb-strip{display:grid;grid-template-columns:repeat(5,1fr);border-top:1.5px solid var(--ink);}
+  .tb-strip div{padding:10px 14px;font-family:var(--mono);font-size:.64rem;
+    letter-spacing:.09em;text-transform:uppercase;color:var(--ink-soft);
+    border-right:1px solid var(--line);}
+  .tb-strip div:last-child{border-right:0;}
+  .tb-strip b{display:block;color:var(--water);font-size:1.15rem;letter-spacing:.02em;
+    text-transform:none;margin-top:3px;font-variant-numeric:tabular-nums;}
+  @media(max-width:680px){.tb-strip{grid-template-columns:repeat(2,1fr);}
+    .tb-strip div:nth-child(2n){border-right:0;}}
+
+  h2{font-family:var(--sans);font-weight:800;letter-spacing:-.01em;
+    font-size:1.34rem;margin:48px 0 4px;display:flex;align-items:baseline;gap:12px;text-wrap:balance;}
+  h2 .num{font-family:var(--mono);font-size:.76rem;font-weight:700;color:var(--water);
+    letter-spacing:.1em;border:1.5px solid var(--water);border-radius:3px;padding:1px 6px;
+    position:relative;top:-2px;flex:none;}
+  .sec-note{color:var(--ink-soft);font-size:.96rem;margin:6px 0 20px;max-width:64ch;}
+  p{max-width:66ch;}
+
+  /* legend */
+  .legend{display:flex;gap:20px;flex-wrap:wrap;font-family:var(--mono);font-size:.72rem;
+    color:var(--ink-soft);margin:14px 0 18px;letter-spacing:.02em;}
+  .legend span{display:flex;align-items:center;gap:7px;}
+  .dot{width:13px;height:13px;border-radius:2px;flex:none;}
+
+  /* gantt */
+  .ganttwrap{overflow-x:auto;background:var(--plate);border:1px solid var(--line);
+    border-radius:3px;padding:10px 6px;}
+  svg{display:block;}
+  .row-lab{font-family:var(--mono);font-size:10.5px;fill:var(--ink-soft);}
+  .row-lab.pro{fill:var(--water);font-weight:700;}
+  .bar-lab{font-family:var(--mono);font-size:9.5px;fill:var(--plate);font-weight:700;}
+  .bar-lab.dark{fill:var(--ground);}
+  .axis{font-family:var(--mono);font-size:9px;fill:var(--ink-soft);}
+  .gridline{stroke:var(--line);stroke-width:1;}
+
+  /* dossier cards */
+  .cards{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin:20px 0;}
+  @media(max-width:640px){.cards{grid-template-columns:1fr;}}
+  .card{background:var(--surface);border:1.5px solid var(--line);border-radius:3px;
+    padding:16px 18px 18px;position:relative;}
+  .card h3{font-family:var(--sans);font-weight:800;font-size:1.02rem;margin:0 0 10px;
+    display:flex;justify-content:space-between;align-items:baseline;gap:10px;}
+  .card h3 .n{font-family:var(--mono);font-size:.68rem;font-weight:700;color:var(--water);
+    background:color-mix(in srgb,var(--water) 14%,transparent);padding:2px 8px;border-radius:20px;
+    white-space:nowrap;}
+  .visit{border-top:1px solid var(--line);padding:9px 0;font-size:.86rem;}
+  .visit:first-of-type{border-top:none;padding-top:0;}
+  .visit .vh{font-family:var(--mono);font-size:.68rem;color:var(--ink-soft);
+    display:flex;justify-content:space-between;letter-spacing:.02em;margin-bottom:3px;}
+  .visit .vh b{color:var(--ink);font-weight:700;}
+  .card .totals{margin-top:12px;padding-top:10px;border-top:1.5px solid var(--ink);
+    display:flex;justify-content:space-between;font-family:var(--mono);font-size:.78rem;
+    font-weight:700;}
+  .card .totals span:last-child{color:var(--water);}
+
+  /* risk callout */
+  .risk{border:1.5px solid var(--brass);background:color-mix(in srgb,var(--brass) 8%,transparent);
+    border-radius:3px;padding:18px 22px;margin:22px 0;}
+  .risk .k{font-family:var(--mono);font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;
+    color:var(--brass);font-weight:700;display:block;margin-bottom:8px;}
+  .risk p{margin:0 0 8px;font-size:.96rem;max-width:none;}
+  .risk p:last-child{margin-bottom:0;}
+  .risk ul{margin:8px 0 0;padding-left:20px;font-size:.92rem;}
+  .risk li{margin:4px 0;}
+
+  /* diy list */
+  .diylist{background:var(--surface);border:1.5px solid var(--line);border-radius:3px;
+    padding:16px 20px;margin:20px 0;}
+  .diylist .row{display:flex;justify-content:space-between;gap:14px;padding:7px 0;
+    border-bottom:1px solid var(--line);font-family:var(--mono);font-size:.82rem;}
+  .diylist .row:last-child{border-bottom:0;}
+  .diylist .row span:first-child{color:var(--ink);}
+  .diylist .row span:last-child{color:var(--ink-soft);font-variant-numeric:tabular-nums;}
+  .diylist .sum{border-top:1.5px solid var(--ink);margin-top:4px;padding-top:10px;font-weight:700;}
+  .diylist .sum span:last-child{color:var(--water);}
+
+  .foot{margin-top:44px;font-family:var(--mono);font-size:.68rem;letter-spacing:.06em;
+    color:var(--ink-soft);text-transform:uppercase;border-top:1px solid var(--line);padding-top:14px;
+    display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+  .foot a{color:var(--water);text-decoration:none;}
+  :focus-visible{outline:2px solid var(--water);outline-offset:2px;}
+</style>
+
+<div class="wrap">
+
+  <header class="titleblock">
+    <div class="tb-top">
+      <div>
+        <h1 class="tb-project">Schedule &amp; Trade Dossier</h1>
+        <div class="tb-sub">Second-Floor Bath · Pro Sessions, Hours &amp; Lead-Time Plan</div>
+      </div>
+      <div class="tb-meta">
+        SHEET <b>S-01</b><br>
+        REFS <b>T-01 · Floor Plan</b><br>
+        STATUS <b>Ready to schedule</b>
+      </div>
+    </div>
+    <div class="tb-strip">
+      <div>Calendar span<b>~69 days</b></div>
+      <div>Pro sessions<b>6</b></div>
+      <div>Pro hours<b>29.5</b></div>
+      <div>DIY hours<b>53</b></div>
+      <div>Total cost<b>$14,025</b></div>
+    </div>
+  </header>
+
+  <p class="sec-note" style="margin-top:26px;">Revised after Justine's review caught two real gaps: drywall and paint both take real multi-day dry-time between coats, not a single sitting — and the <b>window's install lead time is 8–10 weeks, not 1–2.</b> That last one changes everything: the window is now the project's dominant lead item, longer than every other material combined. The room is functionally usable around <b>day 32</b>; the window's own finish work trails it out to <b>day 69</b>.</p>
+
+  <h2><span class="num">A</span>Full schedule — day by day (revised)</h2>
+  <div class="legend">
+    <span><span class="dot" style="background:var(--pro-fill)"></span>Professional on-site</span>
+    <span><span class="dot" style="background:var(--diy-fill)"></span>Your labor</span>
+    <span><span class="dot" style="background:var(--wait-fill)"></span>Waiting on order / fabrication</span>
+  </div>
+  <div class="ganttwrap">
+    <svg viewBox="0 0 900 600" width="900" height="600" role="img" aria-label="Gantt schedule spanning 69 days, showing professional visits, DIY work blocks, drywall and paint dry-time, and the window's 8-10 week lead time.">
+      <!-- day gridlines every 10 days: x = 150 + day*10 -->
+      <g>
+        <line class="gridline" x1="150" y1="20" x2="150" y2="565"/>
+        <line class="gridline" x1="250" y1="20" x2="250" y2="565"/>
+        <line class="gridline" x1="350" y1="20" x2="350" y2="565"/>
+        <line class="gridline" x1="450" y1="20" x2="450" y2="565"/>
+        <line class="gridline" x1="550" y1="20" x2="550" y2="565"/>
+        <line class="gridline" x1="650" y1="20" x2="650" y2="565"/>
+        <line class="gridline" x1="750" y1="20" x2="750" y2="565"/>
+        <line class="gridline" x1="850" y1="20" x2="850" y2="565"/>
+        <text class="axis" x="150" y="14" text-anchor="middle">D0</text>
+        <text class="axis" x="250" y="14" text-anchor="middle">D10</text>
+        <text class="axis" x="350" y="14" text-anchor="middle">D20</text>
+        <text class="axis" x="450" y="14" text-anchor="middle">D30</text>
+        <text class="axis" x="550" y="14" text-anchor="middle">D40</text>
+        <text class="axis" x="650" y="14" text-anchor="middle">D50</text>
+        <text class="axis" x="750" y="14" text-anchor="middle">D60</text>
+        <text class="axis" x="850" y="14" text-anchor="middle">D69</text>
+      </g>
+
+      <!-- row: order materials (marker) -->
+      <text class="row-lab" x="6" y="34">Order everything — day one</text>
+      <circle cx="150" cy="30" r="5" fill="var(--wait-fill)"/>
+      <text class="bar-lab dark" x="163" y="34">window · tub · vanities · shower panels+base</text>
+
+      <!-- row: WINDOW IN TRANSIT — the dominant lead item, spans nearly the whole project -->
+      <text class="row-lab" x="6" y="60" font-weight="700">Window — in transit</text>
+      <rect x="150" y="50" width="630" height="16" rx="2" fill="var(--wait-fill)" opacity="0.85"/>
+      <text class="bar-lab dark" x="465" y="61" text-anchor="middle">8–10 weeks (using 9 wks = 63 days) — the critical path</text>
+
+      <!-- row: DIY prep -->
+      <text class="row-lab" x="6" y="86">Prep — framing, disconnect</text>
+      <rect x="150" y="76" width="10" height="16" rx="2" fill="var(--diy-fill)"/>
+      <text class="bar-lab" x="164" y="87">DIY · 3 hrs</text>
+
+      <!-- row: rough plumbing PRO -->
+      <text class="row-lab pro" x="6" y="112">Rough plumbing</text>
+      <rect x="160" y="102" width="10" height="16" rx="2" fill="var(--pro-fill)"/>
+      <text class="bar-lab" x="174" y="113">PRO visit 1 · 7 hrs</text>
+
+      <!-- row: drywall — 3ft-high wrap, 16 linear ft (4+8+4), real multi-coat process -->
+      <text class="row-lab" x="6" y="138">Drywall — 3ft wrap, 48 sqft (cut, tape, 3 coats)</text>
+      <rect x="170" y="128" width="40" height="16" rx="2" fill="var(--diy-fill)"/>
+      <text class="bar-lab" x="212" y="139">DIY · 9 hrs / ~4 days (dry time between coats)</text>
+
+      <!-- row: LVP flooring -->
+      <text class="row-lab" x="6" y="164">LVP flooring</text>
+      <rect x="210" y="154" width="10" height="16" rx="2" fill="var(--diy-fill)"/>
+      <text class="bar-lab" x="224" y="165">DIY · 8 hrs</text>
+
+      <!-- row: WAIT shorter-lead materials -->
+      <text class="row-lab" x="6" y="190">Waiting — tub / vanities / shower kit arriving</text>
+      <rect x="220" y="180" width="130" height="16" rx="2" fill="var(--wait-fill)"/>
+      <text class="bar-lab dark" x="285" y="191" text-anchor="middle">~13 days</text>
+
+      <!-- row: shower panels+base PRO -->
+      <text class="row-lab pro" x="6" y="216">Shower panels + base</text>
+      <rect x="350" y="206" width="10" height="16" rx="2" fill="var(--pro-fill)"/>
+      <text class="bar-lab" x="364" y="217">PRO · 7 hrs</text>
+
+      <!-- row: tub set -->
+      <text class="row-lab" x="6" y="242">Tub moved in + set</text>
+      <rect x="360" y="232" width="8" height="16" rx="2" fill="var(--diy-fill)"/>
+      <text class="bar-lab" x="372" y="243">DIY · 2 hrs</text>
+
+      <!-- row: glass measure PRO -->
+      <text class="row-lab pro" x="6" y="268">Glass measure/template</text>
+      <rect x="360" y="258" width="8" height="16" rx="2" fill="var(--pro-fill)"/>
+      <text class="bar-lab" x="372" y="269">PRO · 1.5 hrs</text>
+
+      <!-- row: WAIT glass fab -->
+      <text class="row-lab" x="6" y="294">Waiting — glass fabrication</text>
+      <rect x="368" y="284" width="100" height="16" rx="2" fill="var(--wait-fill)"/>
+      <text class="bar-lab dark" x="418" y="295" text-anchor="middle">~10 days</text>
+
+      <!-- row: main paint pass (excl. window wall), real process -->
+      <text class="row-lab" x="6" y="320">Paint — main pass (clean, repair, prime, 2 coats, ceiling)</text>
+      <rect x="370" y="310" width="50" height="16" rx="2" fill="var(--diy-fill)"/>
+      <text class="bar-lab" x="424" y="321">DIY · 14.5 hrs / ~4 days</text>
+
+      <!-- row: plumbing final connect PRO -->
+      <text class="row-lab pro" x="6" y="346">Plumbing final connect</text>
+      <rect x="420" y="336" width="8" height="16" rx="2" fill="var(--pro-fill)"/>
+      <text class="bar-lab" x="432" y="347">PRO visit 2 · 4.5 hrs</text>
+
+      <!-- row: vanities + toilet set -->
+      <text class="row-lab" x="6" y="372">Vanities + toilet set</text>
+      <rect x="428" y="362" width="8" height="16" rx="2" fill="var(--diy-fill)"/>
+      <text class="bar-lab" x="440" y="373">DIY · 4 hrs</text>
+
+      <!-- row: glass install PRO -->
+      <text class="row-lab pro" x="6" y="398">Glass install</text>
+      <rect x="468" y="388" width="8" height="16" rx="2" fill="var(--pro-fill)"/>
+      <text class="bar-lab" x="480" y="399">PRO visit 2 · 3.5 hrs</text>
+
+      <!-- row: fixtures/trim -->
+      <text class="row-lab" x="6" y="424">Fixtures — fan, lighting, mirror, cabinet</text>
+      <rect x="476" y="414" width="10" height="16" rx="2" fill="var(--diy-fill)"/>
+      <text class="bar-lab" x="490" y="425">DIY · 7 hrs</text>
+
+      <!-- row: ROOM USABLE marker -->
+      <text class="row-lab" x="6" y="450" font-weight="700">Room usable — day 32</text>
+      <circle cx="486" cy="446" r="5" fill="var(--water)"/>
+
+      <!-- row: window install PRO (after the long wait) -->
+      <text class="row-lab pro" x="6" y="476">Window install</text>
+      <rect x="780" y="466" width="8" height="16" rx="2" fill="var(--pro-fill)"/>
+      <text class="bar-lab" x="792" y="477">PRO · 6 hrs</text>
+
+      <!-- row: window-wall drywall (its own multi-coat patch) -->
+      <text class="row-lab" x="6" y="502">Window-wall drywall patch</text>
+      <rect x="788" y="492" width="40" height="16" rx="2" fill="var(--diy-fill)"/>
+      <text class="bar-lab" x="832" y="503">DIY · 3.5 hrs / ~4 days</text>
+
+      <!-- row: window-wall touch-up paint -->
+      <text class="row-lab" x="6" y="528">Window-wall touch-up paint</text>
+      <rect x="828" y="518" width="20" height="16" rx="2" fill="var(--diy-fill)"/>
+      <text class="bar-lab" x="852" y="529">DIY · 2 hrs</text>
+
+      <!-- row: TRUE COMPLETE marker -->
+      <text class="row-lab" x="6" y="554" font-weight="700">Project complete — day 69</text>
+      <circle cx="848" cy="550" r="5" fill="var(--water)"/>
+    </svg>
+  </div>
+
+  <h2><span class="num">B</span>Trade dossier — what each pro does, in how many visits</h2>
+  <p class="sec-note">The scope one-pager for each sub: exactly what they show up to do, so their time on-site is spent executing, not figuring things out.</p>
+  <div class="cards">
+    <div class="card">
+      <h3>Window installer <span class="n">1 visit · 6 hrs</span></h3>
+      <div class="visit">
+        <div class="vh"><span>Visit 1 — measure + install</span><b>6 hrs</b></div>
+        Remove old casement, set new vinyl unit (single casement or fixed, tempered), seal + trim.
+      </div>
+      <div class="visit" style="color:var(--brass);">
+        <div class="vh"><span>Lead time (per Justine)</span><b>8–10 wks</b></div>
+        Not 1–2 weeks as first assumed — order this the moment you commit to a model. It's the whole project's critical path.
+      </div>
+      <div class="totals"><span>Total</span><span>$1,500</span></div>
+    </div>
+    <div class="card">
+      <h3>Plumber <span class="n">2 visits · 11.5 hrs</span></h3>
+      <div class="visit">
+        <div class="vh"><span>Visit 1 — rough-in</span><b>7 hrs</b></div>
+        Tub filler valve + supply line, tub drain hookup point, second-sink vanity branch (supply + trap).
+      </div>
+      <div class="visit">
+        <div class="vh"><span>Visit 2 — final connect</span><b>4.5 hrs</b></div>
+        After tub + vanities are physically set: connect tub filler/drain, connect both vanity faucets/drains.
+      </div>
+      <div class="totals"><span>Total</span><span>$1,900</span></div>
+    </div>
+    <div class="card">
+      <h3>Shower installer <span class="n">1 visit · 7 hrs</span></h3>
+      <div class="visit">
+        <div class="vh"><span>Visit 1 — panels + base</span><b>7 hrs</b></div>
+        Set prefab base/pan into existing curb, install solid-surface wall panels on both solid walls, seal seams.
+      </div>
+      <div class="totals"><span>Total</span><span>$2,300</span></div>
+    </div>
+    <div class="card">
+      <h3>Glass shop <span class="n">2 visits · 5 hrs</span></h3>
+      <div class="visit">
+        <div class="vh"><span>Visit 1 — measure/template</span><b>1.5 hrs</b></div>
+        Measure the finished opening (after base + panels are in) for the neo-angle door + fixed panel. Short, paid consult.
+      </div>
+      <div class="visit">
+        <div class="vh"><span>Visit 2 — install</span><b>3.5 hrs</b></div>
+        Fabricated tempered glass arrives; mount fixed panel + hinged door, set hardware.
+      </div>
+      <div class="totals"><span>Total</span><span>$2,200</span></div>
+    </div>
+  </div>
+  <p><b>Electrician: 0 visits.</b> Old jacuzzi circuit is 120V pump-only — disconnect yourself. Exhaust fan reuses existing wiring — self-install.</p>
+
+  <h2><span class="num">C</span>Lead-time risk — the window is now the whole story</h2>
+  <div class="risk">
+    <span class="k">Order the window before anything else — it's 3–5× longer than every other lead item</span>
+    <p>Justine's correction: window install scheduling runs <b>8–10 weeks</b>, not the 1–2 weeks first assumed. That single number now dwarfs the rest of the project — tub, vanities, and shower kit combined don't add up to half of it. The window isn't one line among several anymore; it's the thing the whole calendar hangs off.</p>
+    <ul>
+      <li><b>Window</b> — order day 0, expect <b>8–10 week</b> lead (using 9 wks / 63 days below)</li>
+      <li><b>Tub</b> — order day 0, expect ~1–3 week lead</li>
+      <li><b>Vanities</b> — order day 0, expect ~1–2 week lead</li>
+      <li><b>Shower panels + base</b> — order day 0, expect ~2–4 week lead</li>
+      <li><b>Glass</b> — can't order until the shower opening is measured (after panels/base install); ~1–2 week fabrication after that</li>
+    </ul>
+    <p>Practical fix: <b>paint everything except the window wall now</b> (main pass, days ~22–26), and come back for a short color-matched touch-up on just that wall once the window's own drywall patch is done. That way the room doesn't sit idle — or the tub sit masked under a drop cloth — for 9 weeks waiting on one delivery. The room is genuinely usable at <b>day 32</b>; only the window wall's final finish trails out to <b>day 69</b>.</p>
+  </div>
+
+  <h2><span class="num">D</span>Your own time budget — 52.5 hours</h2>
+  <p class="sec-note">Drywall and paint revised per Justine's real process breakdown — both take meaningfully longer than a single sitting once you count the mandatory dry time between coats.</p>
+  <div class="diylist">
+    <div class="row"><span>Framing touch-ups + electrical disconnect</span><span>3 hrs</span></div>
+    <div class="row"><span>Drywall — 3ft wrap (4+8+4 ft, 48 sqft): cut/hang board, tape + coat 1</span><span>5.5 hrs</span></div>
+    <div class="row"><span>&nbsp;&nbsp;↳ dry 24 hrs, then sand + coat 2</span><span>2 hrs</span></div>
+    <div class="row"><span>&nbsp;&nbsp;↳ dry 24 hrs, then thin coat 3</span><span>1.5 hrs</span></div>
+    <div class="row"><span>LVP flooring</span><span>8 hrs</span></div>
+    <div class="row"><span>Tub — move in + set</span><span>2 hrs</span></div>
+    <div class="row"><span>Paint — clean, repair dings/holes, sand, clean</span><span>4 hrs</span></div>
+    <div class="row"><span>&nbsp;&nbsp;↳ prime walls</span><span>2 hrs</span></div>
+    <div class="row"><span>&nbsp;&nbsp;↳ 2 coats walls</span><span>4 hrs</span></div>
+    <div class="row"><span>&nbsp;&nbsp;↳ prime + paint ceiling</span><span>4.5 hrs</span></div>
+    <div class="row"><span>Vanities + toilet — set</span><span>4 hrs</span></div>
+    <div class="row"><span>Exhaust fan — install</span><span>2 hrs</span></div>
+    <div class="row"><span>Lighting fixtures</span><span>2 hrs</span></div>
+    <div class="row"><span>Mirror(s)</span><span>1 hr</span></div>
+    <div class="row"><span>Storage cabinet + shelving</span><span>1 hr</span></div>
+    <div class="row"><span>Accessories</span><span>1 hr</span></div>
+    <div class="row"><span>Window-wall drywall patch (same 3-coat process, smaller area)</span><span>3.5 hrs</span></div>
+    <div class="row"><span>Window-wall touch-up paint</span><span>2 hrs</span></div>
+    <div class="row sum"><span>Total</span><span>53 hrs ≈ 6.6 days, across ~10 weeks calendar</span></div>
+  </div>
+
+  <h2><span class="num">E</span>Still outside this total</h2>
+  <div class="diylist">
+    <div class="row"><span>Ceiling-below repair (2ft×6ft, non-structural, separate floor)</span><span>~$650 est.</span></div>
+    <div class="row"><span>Shower backer condition — unknown, shower still in place; assess once demoed</span><span>TBD</span></div>
+    <div class="row"><span>Permits — none being pulled (Jim's decision)</span><span>$0</span></div>
+  </div>
+
+  <div class="foot">
+    <span>Schedule &amp; Trade Dossier · Sheet S-01 · references T-01 (Tub Decision) &amp; the Floor Plan</span>
+    <span>Draft — confirm lead times with each vendor before locking dates</span>
+  </div>
+
+</div>
